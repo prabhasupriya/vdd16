@@ -1,0 +1,49 @@
+from keras.models import Sequential
+from keras.layers import Conv2D, MaxPooling2D, Flatten, Dense, Dropout
+vgg16_custom = Sequential()
+vgg16_custom.add(Conv2D(64, (3, 3), activation='relu', padding='same', input_shape=(224, 224, 3)))
+vgg16_custom.add(Conv2D(64, (3, 3), activation='relu', padding='same'))
+vgg16_custom.add(MaxPooling2D((2, 2)))
+ 
+vgg16_custom.add(Conv2D(128, (3, 3), activation='relu', padding='same'))
+vgg16_custom.add(Conv2D(128, (3, 3), activation='relu', padding='same'))
+vgg16_custom.add(MaxPooling2D((2, 2)))
+
+vgg16_custom.add(Conv2D(256, (3, 3), activation='relu', padding='same'))
+vgg16_custom.add(Conv2D(256, (3, 3), activation='relu', padding='same'))
+vgg16_custom.add(Conv2D(256, (3, 3), activation='relu', padding='same'))
+vgg16_custom.add(MaxPooling2D((2, 2)))
+
+vgg16_custom.add(Conv2D(512, (3, 3), activation='relu', padding='same'))
+vgg16_custom.add(Conv2D(512, (3, 3), activation='relu', padding='same'))
+vgg16_custom.add(Conv2D(512, (3, 3), activation='relu', padding='same'))
+vgg16_custom.add(MaxPooling2D((2, 2)))
+
+vgg16_custom.add(Conv2D(512, (3, 3), activation='relu', padding='same'))
+vgg16_custom.add(Conv2D(512, (3, 3), activation='relu', padding='same'))
+vgg16_custom.add(Conv2D(512, (3, 3), activation='relu', padding='same'))
+vgg16_custom.add(MaxPooling2D((2, 2)))
+
+vgg16_custom.add(Flatten())
+vgg16_custom.add(Dense(4096, activation='relu'))
+vgg16_custom.add(Dropout(0.5))
+vgg16_custom.add(Dense(4096, activation='relu'))
+vgg16_custom.add(Dropout(0.5))
+vgg16_custom.add(Dense(3, activation='softmax'))
+
+from keras.applications.vgg16 import VGG16
+input_shape = (224, 224, 3)
+classes = 1000
+vgg16 = VGG16(weights='imagenet', input_shape=input_shape, classes=classes, include_top=False)
+for layer in vgg16.layers:
+            layer.trainable = False
+x = Flatten()(vgg16.output)
+x = Dense(256, activation='relu')(x)
+x = Dropout(0.5)(x)
+predictions = Dense(classes, activation='softmax')(x)
+from tensorflow.keras.models import Model
+
+model = Model(inputs=vgg16.input, outputs=predictions)
+
+
+vgg16_custom.summary()
